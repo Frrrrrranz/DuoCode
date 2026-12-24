@@ -1,5 +1,20 @@
 package com.bytestreak.app.widget
 
+import com.bytestreak.app.model.ByteState
+
+internal data class CheckedDayColors(val fill: Long, val tick: Long)
+
+internal fun checkedDayColors(completed: Boolean, state: ByteState): CheckedDayColors {
+    if (completed) return CheckedDayColors(0xFF258257, 0xFFFFFFFF)
+    // 清晨和午前的背景色太亮，在白色圆点上使用同色系深色。
+    val tick = when (state) {
+        ByteState.FRESH -> 0xFF546500
+        ByteState.WAITING -> 0xFF85379B
+        else -> state.backgroundColor
+    }
+    return CheckedDayColors(0xFFFFFFFF, tick)
+}
+
 internal fun hasFiveDayStreak(recentDays: String) = recentDays == "11111"
 
 internal data class ExpandedLayout(val header: Float, val prompt: Float, val calendar: Float, val picture: Float)

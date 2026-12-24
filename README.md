@@ -19,13 +19,23 @@ DuoCode 是为 [力扣中国站](https://leetcode.cn/) 做的 Android 桌面小�
 
 ## 桌面效果
 
-**横版 · 4 × 2**　左侧看连胜和打卡记录，右侧的吉祥物会随时间和刷题进度变换表情。
+**横版 · 4 × 2**　还没打卡时，吉祥物会随着时间越来越着急。今天通过第一题后，提醒语就换成今日题数。
 
-![横版小组件的清晨、傍晚、深夜提醒和三种打卡状态](docs/widget-previews/wide-overview.png)
+<p align="center">
+  <img src="docs/widget-previews/wide-concerned.png" width="48%" alt="傍晚还没打卡">
+  <img src="docs/widget-previews/wide-panic.png" width="48%" alt="深夜还没打卡">
+  <br>
+  <img src="docs/widget-previews/wide-proud.png" width="48%" alt="今日通过一题，连胜四天">
+  <img src="docs/widget-previews/wide-five.png" width="48%" alt="最近五天全部打卡">
+</p>
 
-**放大版**　左上角显示连胜天数，右上角显示今日题数。还没做题时，提醒语会出现在日期条上方。最近五天都打卡，五个勾就会变成带星光的火红色。
+**放大版**　左上角看连胜，右上角看今日题数。最近五天都打卡，日期条就会亮起五枚火红色对勾。
 
-![放大版小组件的提醒、打卡、五天全勤和七天里程碑](docs/widget-previews/large-overview.png)
+<p align="center">
+  <img src="docs/widget-previews/large-urgent.png" width="32%" alt="晚上提醒">
+  <img src="docs/widget-previews/large-proud.png" width="32%" alt="今日已打卡">
+  <img src="docs/widget-previews/large-milestone.png" width="32%" alt="七天连胜里程碑">
+</p>
 
 两组效果图均使用示例数据在 Android 手机上渲染。
 

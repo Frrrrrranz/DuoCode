@@ -1,9 +1,21 @@
 package com.bytestreak.app.widget
 
+import com.bytestreak.app.model.ByteState
 import org.junit.Assert.*
 import org.junit.Test
 
 class ExpandedLayoutTest {
+    @Test fun checkedDatesStayWhiteUntilTodayIsComplete() {
+        for (state in ByteState.values()) {
+            val pending = checkedDayColors(false, state)
+            assertEquals(0xFFFFFFFF, pending.fill)
+            assertNotEquals(pending.fill, pending.tick)
+            assertEquals(CheckedDayColors(0xFF258257, 0xFFFFFFFF), checkedDayColors(true, state))
+        }
+        assertEquals(ByteState.CONCERNED.backgroundColor, checkedDayColors(false, ByteState.CONCERNED).tick)
+        assertNotEquals(ByteState.FRESH.backgroundColor, checkedDayColors(false, ByteState.FRESH).tick)
+    }
+
     @Test fun rewardRequiresAllFiveDaysIncludingToday() {
         assertTrue(hasFiveDayStreak("11111"))
         for (index in 0..4) assertFalse(hasFiveDayStreak("11111".replaceRange(index, index + 1, "0")))

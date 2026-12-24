@@ -267,9 +267,10 @@ private fun RecentDays(status: DailyChallengeStatus, ink: ColorProvider, darkTex
     val dot = if (expanded) minOf(28.dp, width * 0.52f) else 19.dp
     val reward = hasFiveDayStreak(status.recentDays)
     val badge = if (reward) dot + (if (expanded) 6.dp else 3.dp) else dot
-    val empty = ColorProvider(if (darkText) Color(0x2326183E) else Color(0x44FFFFFF))
-    val filled = ColorProvider(if (darkText) Color(0xFF258257) else Color.White)
-    val tick = ColorProvider(if (darkText) Color.White else Color(status.mascotState.backgroundColor))
+    val empty = if (darkText) R.drawable.practice_dot_muted else R.drawable.practice_dot_light
+    val colors = checkedDayColors(status.completed, status.mascotState)
+    val filled = ColorProvider(Color(colors.fill))
+    val tick = ColorProvider(Color(colors.tick))
     Row {
         status.recentDays.forEachIndexed { index, value ->
             val done = value == '1'
@@ -296,9 +297,9 @@ private fun RecentDays(status: DailyChallengeStatus, ink: ColorProvider, darkTex
                     )
                 } else Box(modifier = GlanceModifier.width(dot).height(dot), contentAlignment = Alignment.Center) {
                     Image(
-                        provider = ImageProvider(R.drawable.practice_dot),
+                        provider = ImageProvider(if (done) R.drawable.practice_dot else empty),
                         contentDescription = if (done) "已通过" else "暂无记录",
-                        colorFilter = ColorFilter.tint(if (done) filled else empty),
+                        colorFilter = if (done) ColorFilter.tint(filled) else null,
                         modifier = GlanceModifier.fillMaxSize(),
                     )
                     if (done) Text("✓", style = TextStyle(color = tick, fontSize = if (expanded) 15.sp else 11.sp, fontWeight = FontWeight.Bold))
