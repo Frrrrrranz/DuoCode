@@ -17,6 +17,18 @@ DuoCode 是为 [力扣中国站](https://leetcode.cn/) 做的 Android 桌面小�
 
 **每天通过任意一道题，就算打卡成功。** 还没做题时，吉祥物会从早到晚逐渐着急。通过后，提醒文案消失，桌面只留下开心的吉祥物、连胜天数、今日题数和最近五天的打卡记录。
 
+## 桌面效果
+
+**横版 · 4 × 2**　左侧看连胜和打卡记录，右侧的吉祥物会随时间和刷题进度变换表情。
+
+![横版小组件的清晨、傍晚、深夜提醒和三种打卡状态](docs/widget-previews/wide-overview.png)
+
+**放大版**　左上角显示连胜天数，右上角显示今日题数。还没做题时，提醒语会出现在日期条上方。最近五天都打卡，五个勾就会变成带星光的火红色。
+
+![放大版小组件的提醒、打卡、五天全勤和七天里程碑](docs/widget-previews/large-overview.png)
+
+两组效果图均使用示例数据在 Android 手机上渲染。
+
 ## 开始使用
 
 1. 在 Android 7.0 或更高版本的手机上安装 [DuoCode](https://github.com/Frrrrrranz/DuoCode/releases/latest)。

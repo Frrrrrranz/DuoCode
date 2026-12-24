@@ -28,6 +28,7 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
@@ -89,7 +90,8 @@ private fun PracticeTile(status: DailyChallengeStatus, setup: Boolean, open: Int
     val roomy = wide && size.height >= 122.dp && size.width >= 255.dp
     val calendarVisible = roomy && ready && status.recentDays.length == 5
     val large = roomy && size.height >= 145.dp && size.width >= 290.dp
-    val pictureWidth = if (wide) minOf(size.height * 1.1f, size.width * 0.45f)
+    val expanded = if (ready) expandedLayout(size.width.value, size.height.value, showPrompt = !status.completed) else null
+    val pictureWidth = expanded?.picture?.dp ?: if (wide) minOf(size.height * 1.1f, size.width * 0.45f)
         else minOf(size.width, size.height * 0.78f)
     val pictureHeight = minOf(size.height, pictureWidth)
     Box(
@@ -105,6 +107,10 @@ private fun PracticeTile(status: DailyChallengeStatus, setup: Boolean, open: Int
                 contentScale = ContentScale.Fit,
                 modifier = GlanceModifier.width(pictureWidth).height(pictureHeight),
             )
+        }
+        if (expanded != null) {
+            ExpandedStats(status, expanded, ink, darkText)
+            return@Box
         }
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(
@@ -184,11 +190,83 @@ private fun PracticeTile(status: DailyChallengeStatus, setup: Boolean, open: Int
 }
 
 @androidx.compose.runtime.Composable
-private fun RecentDays(status: DailyChallengeStatus, ink: ColorProvider, darkText: Boolean) {
+private fun ExpandedStats(
+    status: DailyChallengeStatus,
+    layout: ExpandedLayout,
+    ink: ColorProvider,
+    darkText: Boolean,
+) {
+    val width = LocalSize.current.width
+    val compact = width < 290.dp
+    val inset = if (compact) 12.dp else 20.dp
+    val icon = if (compact) 36.dp else 48.dp
+    val font = when {
+        compact && status.streak >= 100 -> 22.sp
+        compact || status.streak >= 1000 -> 27.sp
+        status.streak >= 100 -> 33.sp
+        else -> 39.sp
+    }
+    Column(
+        modifier = GlanceModifier.fillMaxSize(),
+        horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
+    ) {
+        Row(
+            modifier = GlanceModifier.fillMaxWidth().height(layout.header.dp)
+                .padding(start = inset - 5.dp, end = inset, top = 9.dp),
+            verticalAlignment = Alignment.Vertical.CenterVertically,
+        ) {
+            Image(
+                provider = ImageProvider(R.drawable.ic_streak_flame),
+                contentDescription = "连胜",
+                colorFilter = ColorFilter.tint(if (status.completed) ColorProvider(Color(0xFFEF7214)) else ink),
+                modifier = GlanceModifier.width(icon).height(icon),
+            )
+            Text(
+                text = "${status.streak} 天",
+                style = TextStyle(color = ink, fontWeight = FontWeight.Bold, fontSize = font),
+                maxLines = 1,
+            )
+            Spacer(GlanceModifier.defaultWeight())
+            Text(
+                text = "今日 ${status.solvedToday} 题",
+                style = TextStyle(color = ink, fontWeight = FontWeight.Medium,
+                    fontSize = if (compact) 15.sp else 19.sp),
+                maxLines = 1,
+            )
+        }
+        if (layout.prompt > 0f) {
+            Box(
+                modifier = GlanceModifier.fillMaxWidth().height(layout.prompt.dp).padding(horizontal = inset),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    text = status.practiceHeadline(),
+                    style = TextStyle(color = ink, fontSize = if (compact) 13.sp else 16.sp),
+                    maxLines = 1,
+                )
+            }
+        }
+        if (status.recentDays.length == 5) {
+            Box(
+                modifier = GlanceModifier.fillMaxWidth().height(layout.calendar.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                RecentDays(status, ink, darkText, expanded = true)
+            }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun RecentDays(status: DailyChallengeStatus, ink: ColorProvider, darkText: Boolean, expanded: Boolean = false) {
     val day = Calendar.getInstance(TimeZone.getTimeZone("Asia/Shanghai")).apply {
         timeInMillis = status.resetAtMillis
     }.get(Calendar.DAY_OF_WEEK) - 1
-    val width = minOf(31.dp, (LocalSize.current.width * 0.55f - 16.dp) / 5f)
+    val width = if (expanded) minOf(72.dp, (LocalSize.current.width - 32.dp) / 5f)
+        else minOf(31.dp, (LocalSize.current.width * 0.55f - 16.dp) / 5f)
+    val dot = if (expanded) minOf(28.dp, width * 0.52f) else 19.dp
+    val reward = hasFiveDayStreak(status.recentDays)
+    val badge = if (reward) dot + (if (expanded) 6.dp else 3.dp) else dot
     val empty = ColorProvider(if (darkText) Color(0x2326183E) else Color(0x44FFFFFF))
     val filled = ColorProvider(if (darkText) Color(0xFF258257) else Color.White)
     val tick = ColorProvider(if (darkText) Color.White else Color(status.mascotState.backgroundColor))
@@ -202,17 +280,28 @@ private fun RecentDays(status: DailyChallengeStatus, ink: ColorProvider, darkTex
             ) {
                 Text(
                     text = label,
-                    style = TextStyle(color = ink, fontSize = 10.sp, fontWeight = FontWeight.Medium),
-                    modifier = GlanceModifier.padding(bottom = 3.dp),
+                    style = TextStyle(color = ink, fontSize = if (expanded) 12.sp else 10.sp, fontWeight = FontWeight.Medium),
+                    modifier = GlanceModifier.padding(bottom = when {
+                        reward && expanded -> 2.dp
+                        reward -> 1.dp
+                        expanded -> 5.dp
+                        else -> 3.dp
+                    }),
                 )
-                Box(modifier = GlanceModifier.width(19.dp).height(19.dp), contentAlignment = Alignment.Center) {
+                if (reward) {
+                    Image(
+                        provider = ImageProvider(R.drawable.streak_badge),
+                        contentDescription = "五日连胜，已通过",
+                        modifier = GlanceModifier.width(badge).height(badge),
+                    )
+                } else Box(modifier = GlanceModifier.width(dot).height(dot), contentAlignment = Alignment.Center) {
                     Image(
                         provider = ImageProvider(R.drawable.practice_dot),
                         contentDescription = if (done) "已通过" else "暂无记录",
                         colorFilter = ColorFilter.tint(if (done) filled else empty),
                         modifier = GlanceModifier.fillMaxSize(),
                     )
-                    if (done) Text("✓", style = TextStyle(color = tick, fontSize = 11.sp, fontWeight = FontWeight.Bold))
+                    if (done) Text("✓", style = TextStyle(color = tick, fontSize = if (expanded) 15.sp else 11.sp, fontWeight = FontWeight.Bold))
                 }
             }
         }
